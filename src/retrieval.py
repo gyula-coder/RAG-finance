@@ -117,7 +117,7 @@ class VectorRetriever:
         elif self.embedding_provider == "dashscope":
             import dashscope
             rsp = dashscope.TextEmbedding.call(
-                model="qwen3-vl-embedding",
+                model="text-embedding-v3",
                 input=[text]
             )
             # 兼容 dashscope 返回格式，不能用 resp.output，需用 resp['output']

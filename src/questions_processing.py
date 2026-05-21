@@ -175,7 +175,7 @@ class QuestionsProcessor:
         for company in company_names:
             escaped_company = re.escape(company)
             
-            pattern = rf'{escaped_company}(?:\W|$)'
+            pattern = rf'{escaped_company}'
             
             if re.search(pattern, question_text, re.IGNORECASE):
                 found_companies.append(company)

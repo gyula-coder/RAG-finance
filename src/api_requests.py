@@ -11,7 +11,6 @@ import src.prompts as prompts
 import requests
 from json_repair import repair_json
 from pydantic import BaseModel
-import google.generativeai as genai
 from copy import deepcopy
 from tenacity import retry, stop_after_attempt, wait_fixed
 import dashscope
@@ -248,6 +247,7 @@ class BaseGeminiProcessor:
     def _set_up_llm(self):
         load_dotenv()
         api_key = os.getenv("GEMINI_API_KEY")
+        import google.generativeai as genai
         genai.configure(api_key=api_key)
         return genai
 

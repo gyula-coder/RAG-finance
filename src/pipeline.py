@@ -144,8 +144,8 @@ class Pipeline:
         )
         print(f"PDF reports parsed and saved to {self.paths.parsed_reports_path}")
 
-    def parse_pdf_reports_with_mineru(self, command_template: str = "mineru -p {pdf} -o {output} --lang ch"):
-        """Use MinerU to parse PDFs, then write project-compatible merged JSON."""
+    def parse_pdf_reports_with_mineru(self):
+        """Use the MinerU precise parsing API, then write project-compatible merged JSON."""
         from src.mineru_parsing import MinerUPDFParser
 
         mineru_parser = MinerUPDFParser(
@@ -153,16 +153,15 @@ class Pipeline:
             merged_output_dir=self.paths.merged_reports_path,
             markdown_output_dir=self.paths.reports_markdown_path,
             csv_metadata_path=self.paths.subset_path,
-            command_template=command_template,
         )
         mineru_parser.parse_and_export(doc_dir=self.paths.pdf_reports_dir)
         print(f"MinerU raw outputs saved to {self.paths.mineru_output_path}")
         print(f"Project-compatible reports saved to {self.paths.merged_reports_path}")
         print(f"MinerU markdown reports saved to {self.paths.reports_markdown_path}")
 
-    def process_mineru_reports(self, command_template: str = "mineru -p {pdf} -o {output} --lang ch"):
-        """Parse PDFs with MinerU, then continue with chunking and vector DB creation."""
-        self.parse_pdf_reports_with_mineru(command_template=command_template)
+    def process_mineru_reports(self):
+        """Parse PDFs with the MinerU precise parsing API, then continue with chunking and vector DB creation."""
+        self.parse_pdf_reports_with_mineru()
         self.chunk_reports()
         self.create_vector_dbs()
         print("MinerU reports processing pipeline completed successfully!")
@@ -252,12 +251,22 @@ class Pipeline:
         4. Create vector databases
         """
         print("Starting reports processing pipeline...")
-        
-        print("Step 1: Merging reports...")
-        self.merge_reports()
-        
-        print("Step 2: Exporting reports to markdown...")
-        self.export_reports_to_markdown()
+
+        merged_reports_exist = self.paths.merged_reports_path.exists() and any(
+            self.paths.merged_reports_path.glob("*.json")
+        )
+        markdown_reports_exist = self.paths.reports_markdown_path.exists() and any(
+            self.paths.reports_markdown_path.glob("*.md")
+        )
+
+        if merged_reports_exist and markdown_reports_exist:
+            print("Step 1-2: Found existing merged JSON and markdown reports, skipping regeneration...")
+        else:
+            print("Step 1: Merging reports...")
+            self.merge_reports()
+
+            print("Step 2: Exporting reports to markdown...")
+            self.export_reports_to_markdown()
         
         print("Step 3: Chunking reports...")
         self.chunk_reports()

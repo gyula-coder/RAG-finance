@@ -32,34 +32,24 @@ def parse_pdfs(parallel, chunk_size, max_workers):
     pipeline.parse_pdf_reports(parallel=parallel, chunk_size=chunk_size, max_workers=max_workers)
 
 @cli.command()
-@click.option(
-    '--command-template',
-    default='mineru -p {pdf} -o {output} --lang ch',
-    help='MinerU command template. Use {pdf} and {output} placeholders.'
-)
-def parse_pdfs_mineru(command_template):
-    """Parse PDF reports with MinerU and write project-compatible JSON."""
+def parse_pdfs_mineru():
+    """Parse PDF reports with the MinerU precise parsing API and write project-compatible JSON."""
     Pipeline, _, _ = _load_pipeline()
     root_path = Path.cwd()
     pipeline = Pipeline(root_path)
 
     click.echo("Parsing PDFs with MinerU...")
-    pipeline.parse_pdf_reports_with_mineru(command_template=command_template)
+    pipeline.parse_pdf_reports_with_mineru()
 
 @cli.command()
-@click.option(
-    '--command-template',
-    default='mineru -p {pdf} -o {output} --lang ch',
-    help='MinerU command template. Use {pdf} and {output} placeholders.'
-)
-def process_mineru_reports(command_template):
-    """Parse PDFs with MinerU, then chunk reports and create vector DBs."""
+def process_mineru_reports():
+    """Parse PDFs with the MinerU precise parsing API, then chunk reports and create vector DBs."""
     Pipeline, _, _ = _load_pipeline()
     root_path = Path.cwd()
     pipeline = Pipeline(root_path)
 
     click.echo("Processing PDFs with MinerU...")
-    pipeline.process_mineru_reports(command_template=command_template)
+    pipeline.process_mineru_reports()
 
 @cli.command()
 @click.option('--max-workers', default=10, help='Number of workers for table serialization')

@@ -80,14 +80,15 @@ class VectorDBIngestor:
             raise ValueError("所有待嵌入文本均为空字符串！")
         # print('start embedding ================================')
         embeddings = []
-        MAX_BATCH_SIZE = 25
+        MAX_BATCH_SIZE = 10
         LOG_FILE = 'embedding_error.log'
         for i in range(0, len(text_chunks), MAX_BATCH_SIZE):
             batch = text_chunks[i:i+MAX_BATCH_SIZE]
             resp = TextEmbedding.call(
-                model=TextEmbedding.Models.qwen3_vl_embedding,
+                model=TextEmbedding.Models.text_embedding_v3,
                 input=batch
             )
+            # print(resp)
             # print('i=',i)
             # print('resp=',resp)
             # with open(LOG_FILE, 'a', encoding='utf-8') as f:
