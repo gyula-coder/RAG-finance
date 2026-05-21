@@ -336,6 +336,69 @@ class AnswerWithRAGContextNamesPrompt:
 
     system_prompt_with_schema = build_system_prompt(instruction, example, pydantic_schema)
 
+
+class AnswerWithRAGContextOpenPrompt:
+    instruction = """
+你是一个RAG（检索增强生成）开放问答系统。
+你的任务是仅基于公司年报中RAG检索到的相关页面内容，回答给定问题。
+
+请先详细分步思考，再给出最终答案。特别注意：
+- 只能依据上下文作答，不可引入外部知识。
+- 最终答案应是对问题的直接、自然、完整回答，而不是零散摘抄。
+- 如果上下文只能支持部分结论，应明确按上下文可支持的范围作答，不要补充猜测。
+- 如果上下文不足以回答问题，返回'N/A'。
+"""
+    user_prompt = AnswerWithRAGContextSharedPrompt.user_prompt
+
+    class AnswerSchema(BaseModel):
+        step_by_step_analysis: str = Field(description="""
+详细分步推理过程，至少5步，150字以上。
+需要先识别问题想问的核心内容，再检查上下文中哪些信息可以直接支持回答。
+注意区分“上下文明确说明的内容”和“需要推断才能得到的内容”。
+如果上下文只能支持部分回答，应明确指出可回答与不可回答的部分。
+禁止使用上下文之外的常识或外部知识补全答案。
+""")
+
+        reasoning_summary: str = Field(description="简要总结分步推理过程，约50字。")
+
+        relevant_pages: List[int] = Field(description="""
+仅包含直接用于回答问题的信息页面编号。只包括：
+- 直接包含答案或明确陈述的页面
+- 强有力支持答案的关键信息页面
+不要包含仅与答案弱相关或间接相关的页面。
+列表中至少应有一个页面。
+""")
+
+        final_answer: Union[str, Literal["N/A"]] = Field(description="""
+对问题的自然语言最终回答。
+- 必须是基于上下文的直接回答，使用简洁完整的中文句子或短段落。
+- 不要加入“根据上下文”“根据年报”等元话术。
+- 不要编造上下文中没有的信息。
+- 如果上下文不足以支持回答，返回'N/A'。
+""")
+
+    pydantic_schema = re.sub(r"^ {4}", "", inspect.getsource(AnswerSchema), flags=re.MULTILINE)
+
+    example = r"""
+示例：
+问题：
+"'中芯国际'在先进制程方面的战略重点是什么？"
+
+答案：
+```
+{
+  "step_by_step_analysis": "1. 问题询问的是公司在先进制程方面的战略重点，这属于开放性总结题，不是单一数值或实体抽取题。\n2. 需要先在上下文中寻找与先进制程、产能建设、技术研发、客户需求和战略布局相关的明确表述。\n3. 如果上下文明确提到公司持续推进14纳米及以下先进工艺、加大研发投入、提升量产能力，这些都可以作为战略重点的直接依据。\n4. 需要避免把行业常识或外部背景补充进答案，只能总结上下文已经明确表达的重点。\n5. 因此，最终回答应概括为公司聚焦先进工艺研发与量产推进、提升相关产能，并围绕客户需求持续投入，而不是扩展到上下文未提到的战略目标。",
+  "reasoning_summary": "这是开放性归纳题，应仅总结上下文明确提到的先进制程研发、量产和产能布局重点。",
+  "relevant_pages": [12, 25],
+  "final_answer": "公司在先进制程方面的战略重点是持续推进先进工艺研发和量产落地，提升相关产能，并围绕客户需求加大技术投入。"
+}
+```
+"""
+
+    system_prompt = build_system_prompt(instruction, example)
+    system_prompt_with_schema = build_system_prompt(instruction, example, pydantic_schema)
+
+
 class ComparativeAnswerPrompt:
     instruction = """
 你是一个问答系统。

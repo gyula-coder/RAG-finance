@@ -456,6 +456,11 @@ class APIProcessor:
                             if use_schema_prompt else prompts.AnswerWithRAGContextNamesPrompt.system_prompt)
             response_format = prompts.AnswerWithRAGContextNamesPrompt.AnswerSchema
             user_prompt = prompts.AnswerWithRAGContextNamesPrompt.user_prompt
+        elif schema == "open":
+            system_prompt = (prompts.AnswerWithRAGContextOpenPrompt.system_prompt_with_schema
+                            if use_schema_prompt else prompts.AnswerWithRAGContextOpenPrompt.system_prompt)
+            response_format = prompts.AnswerWithRAGContextOpenPrompt.AnswerSchema
+            user_prompt = prompts.AnswerWithRAGContextOpenPrompt.user_prompt
         elif schema == "comparative":
             system_prompt = (prompts.ComparativeAnswerPrompt.system_prompt_with_schema
                             if use_schema_prompt else prompts.ComparativeAnswerPrompt.system_prompt)
@@ -638,6 +643,7 @@ class AsyncOpenaiProcessor:
 # DashScope基础处理器，支持Qwen大模型对话
 class BaseDashscopeProcessor:
     def __init__(self):
+        load_dotenv()
         # 从环境变量读取API-KEY
         dashscope.api_key = os.getenv("DASHSCOPE_API_KEY")
         self.default_model = 'qwen-turbo-latest'
@@ -681,9 +687,21 @@ class BaseDashscopeProcessor:
         print('dashscope.api_key=', dashscope.api_key)
         print('model=', model)
         print('response=', response)
+
+        if isinstance(response, dict) and response.get("status_code") != 200:
+            raise RuntimeError(
+                "DashScope request failed: "
+                f"status_code={response.get('status_code')}, "
+                f"code={response.get('code')}, "
+                f"message={response.get('message')}, "
+                f"request_id={response.get('request_id')}, "
+                f"model={model}"
+            )
         # 兼容 openai/gemini 返回格式，始终返回 dict
         if hasattr(response, 'output') and hasattr(response.output, 'choices'):
             content = response.output.choices[0].message.content
+        elif isinstance(response, dict) and response.get("output") and response["output"].get("choices"):
+            content = response["output"]["choices"][0]["message"]["content"]
         else:
             content = str(response)
         # 增加 response_data 属性，保证接口一致性

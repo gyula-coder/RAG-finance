@@ -387,7 +387,8 @@ max_nst_o3m_config = RunConfig(
     submission_name="Ilia Ris v.4",
     pipeline_details="Custom pdf parsing + vDB + Router + Parent Document Retrieval + reranking + SO CoT; llm = qwen-turbo",
     api_provider = "dashscope",
-    answering_model="qwen3.5-27b",
+    # answering_model="qwen3.5-27b",
+    answering_model="qwen-turbo-latest",
     config_suffix="_max_nst_o3m"
 )
 
