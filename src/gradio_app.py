@@ -14,45 +14,224 @@ DEFAULT_DATA_ROOT = here() / "data" / "stock_data"
 DEFAULT_KIND = "open"
 KIND_CHOICES = ["open", "number", "boolean"]
 APP_CSS = """
+:root {
+    --smic-blue: #173b91;
+    --smic-navy: #071e5f;
+    --smic-sky: #eaf5ff;
+    --smic-orange: #ff8a00;
+    --smic-line: rgba(23, 59, 145, 0.14);
+    --smic-text: #17233f;
+    --smic-muted: #667491;
+}
 .gradio-container {
-    background: radial-gradient(circle at 18% 0%, #23364c 0, #0b111a 34%, #070a0f 100%);
-    color: #e8eef6;
+    background:
+        radial-gradient(circle at 5% 82%, rgba(72, 160, 255, 0.30) 0 13%, transparent 14%),
+        radial-gradient(circle at 92% 12%, rgba(24, 92, 178, 0.30) 0 17%, transparent 18%),
+        linear-gradient(180deg, #f8fbff 0%, #edf6ff 44%, #ffffff 100%);
+    color: var(--smic-text);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 #rag-shell {
-    max-width: 1280px;
+    max-width: 1360px;
     margin: 0 auto;
+    padding: 0 22px 36px;
 }
-#hero {
-    padding: 34px 0 18px;
-    border-bottom: 1px solid rgba(216, 226, 238, 0.16);
+.topbar {
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--smic-line);
+    margin: 0 -22px;
+    padding: 0 38px;
+    box-shadow: 0 10px 30px rgba(23, 59, 145, 0.06);
 }
-#hero h1 {
-    font-size: clamp(32px, 5vw, 64px);
-    line-height: 1.02;
-    margin: 0 0 12px;
+.brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-weight: 900;
+    color: var(--smic-blue);
+    font-size: 30px;
+    font-style: italic;
     letter-spacing: 0;
 }
-#hero p {
-    max-width: 760px;
-    color: #aebbd0;
-    font-size: 16px;
+.brand-mark {
+    width: 9px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-block;
+    background: linear-gradient(180deg, var(--smic-orange), #ffb24b);
+    transform: rotate(26deg);
+}
+.nav-copy {
+    color: #2c3650;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+.hero {
+    position: relative;
+    overflow: hidden;
+    min-height: 270px;
+    display: grid;
+    align-items: center;
+    margin: 24px 0 18px;
+    padding: 44px 54px;
+    color: #fff;
+    background:
+        linear-gradient(96deg, rgba(8, 35, 100, 0.88) 0%, rgba(31, 94, 161, 0.70) 48%, rgba(221, 238, 255, 0.26) 100%),
+        radial-gradient(circle at 76% 30%, rgba(255, 255, 255, 0.34) 0 3px, transparent 4px),
+        radial-gradient(circle at 84% 48%, rgba(255, 255, 255, 0.22) 0 7px, transparent 8px),
+        linear-gradient(135deg, #6cb8ee 0%, #175aa5 58%, #0a2f73 100%);
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 26px 70px rgba(23, 59, 145, 0.24);
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(125deg, transparent 0 52%, rgba(255, 255, 255, 0.24) 53%, transparent 54%),
+        linear-gradient(145deg, transparent 0 64%, rgba(255, 255, 255, 0.15) 65%, transparent 66%);
+    pointer-events: none;
+}
+.hero::after {
+    content: "";
+    position: absolute;
+    right: -58px;
+    bottom: -82px;
+    width: 310px;
+    height: 170px;
+    border-radius: 50% 50% 0 0;
+    background: rgba(255, 138, 0, 0.84);
+}
+.hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+}
+.eyebrow {
+    color: #ffe2bd;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+}
+.hero h1 {
+    font-size: clamp(34px, 5vw, 62px);
+    line-height: 1.04;
+    margin: 0 0 14px;
+    letter-spacing: 0;
+}
+.hero h1 strong {
+    color: var(--smic-orange);
+    font-weight: 900;
+}
+.hero p {
+    max-width: 650px;
+    font-size: 17px;
+    line-height: 1.72;
+    color: rgba(255, 255, 255, 0.86);
     margin: 0;
 }
+.workspace {
+    gap: 18px;
+    align-items: stretch;
+}
 .panel {
-    background: rgba(12, 18, 27, 0.78);
-    border: 1px solid rgba(216, 226, 238, 0.12);
-    border-radius: 8px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(23, 59, 145, 0.13);
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(20, 73, 143, 0.12);
+    backdrop-filter: blur(16px);
+    padding: 18px !important;
+}
+.panel h3 {
+    color: var(--smic-navy);
+    font-size: 18px;
+    margin-top: 0;
+}
+.input-panel {
+    border-top: 4px solid var(--smic-orange);
+}
+.result-panel {
+    border-top: 4px solid var(--smic-blue);
 }
 .company-strip {
-    color: #b9c7da;
+    color: var(--smic-blue);
     font-size: 14px;
+    font-weight: 700;
+    background: rgba(234, 245, 255, 0.82);
+    border: 1px solid rgba(23, 59, 145, 0.12);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.hint-copy {
+    color: var(--smic-muted);
+    font-size: 13px;
+}
+.gradio-container textarea,
+.gradio-container input,
+.gradio-container select {
+    border-radius: 10px !important;
+    border-color: rgba(23, 59, 145, 0.18) !important;
+}
+.gradio-container label {
+    color: var(--smic-navy) !important;
+    font-weight: 700 !important;
 }
 button.primary {
-    background: #d7b56d !important;
-    color: #101318 !important;
+    background: linear-gradient(135deg, var(--smic-orange), #ffae3d) !important;
+    color: #fff !important;
     border: 0 !important;
+    border-radius: 999px !important;
+    min-height: 46px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 12px 24px rgba(255, 138, 0, 0.28) !important;
+}
+button.primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 32px rgba(255, 138, 0, 0.34) !important;
+}
+.answer-focus {
+    background: linear-gradient(180deg, rgba(234, 245, 255, 0.74), rgba(255, 255, 255, 0.74));
+    border: 1px solid rgba(23, 59, 145, 0.10);
+    border-radius: 12px;
+    padding: 14px;
+}
+.answer-focus h3,
+.analysis-block h3 {
+    color: var(--smic-blue);
+}
+.analysis-block {
+    border-top: 1px solid rgba(23, 59, 145, 0.12);
+    padding-top: 12px;
+}
+@media (max-width: 900px) {
+    #rag-shell {
+        padding: 0 14px 26px;
+    }
+    .topbar {
+        height: auto;
+        padding: 16px 20px;
+        align-items: flex-start;
+        flex-direction: column;
+        margin: 0 -14px;
+    }
+    .hero {
+        min-height: auto;
+        padding: 34px 24px;
+        border-radius: 0 0 18px 18px;
+    }
+    .hero::after {
+        width: 190px;
+        height: 98px;
+        right: -56px;
+        bottom: -48px;
+    }
 }
 """
 
@@ -197,16 +376,24 @@ def build_interface(data_root: Path = DEFAULT_DATA_ROOT):
         with gr.Column(elem_id="rag-shell"):
             gr.HTML(
                 """
-                <section id="hero">
-                    <h1>Stock RAG Research Terminal</h1>
-                    <p>基于 data/stock_data 的投研问答工作台，使用 max_nst_o3m 配置检索并回答单个问题。</p>
+                <header class="topbar">
+                    <div class="brand"><span>SMIC</span><span class="brand-mark"></span></div>
+                    <div class="nav-copy">首页 · 投研问答 · 数据引用 · max_nst_o3m</div>
+                </header>
+                <section class="hero">
+                    <div class="hero-inner">
+                        <p class="eyebrow">Stock Intelligence Workspace</p>
+                        <h1><strong>匠芯</strong>智答<br/>因数据而清晰</h1>
+                        <p>公司财报 RAG 问答界面，自动检索年报语义片段、生成答案，并保留引用与原始返回便于复核。</p>
+                    </div>
                 </section>
                 """
             )
-            with gr.Row(equal_height=False):
-                with gr.Column(scale=5, elem_classes=["panel"]):
+            with gr.Row(equal_height=False, elem_classes=["workspace"]):
+                with gr.Column(scale=5, elem_classes=["panel", "input-panel"]):
                     gr.Markdown("### 可提问公司")
                     gr.Markdown(company_markdown or "未在 subset.csv 中找到公司。", elem_classes=["company-strip"])
+                    gr.Markdown("输入问题时请包含公司名，系统会匹配公司并检索对应材料。", elem_classes=["hint-copy"])
                     question = gr.Textbox(
                         label="问题",
                         lines=7,
@@ -219,10 +406,10 @@ def build_interface(data_root: Path = DEFAULT_DATA_ROOT):
                     )
                     submit = gr.Button("开始分析", variant="primary")
 
-                with gr.Column(scale=7, elem_classes=["panel"]):
-                    answer = gr.Markdown("### 答案\n\n等待提问。")
+                with gr.Column(scale=7, elem_classes=["panel", "result-panel"]):
+                    answer = gr.Markdown("### 答案\n\n等待提问。", elem_classes=["answer-focus"])
                     references = gr.Dataframe(label="引用", interactive=False, wrap=True)
-                    analysis = gr.Markdown()
+                    analysis = gr.Markdown(elem_classes=["analysis-block"])
                     raw = gr.JSON(label="原始返回")
 
             submit.click(
