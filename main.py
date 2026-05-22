@@ -86,5 +86,15 @@ def process_questions(config):
     click.echo(f"Processing questions (config={config})...")
     pipeline.process_questions()
 
+@cli.command()
+@click.option('--port', default=7860, help='Port for the Gradio app')
+@click.option('--share/--no-share', default=False, help='Create a public Gradio share link')
+def gradio(port, share):
+    """Launch the stock_data RAG Gradio interface."""
+    from src.gradio_app import launch
+
+    click.echo(f"Launching Gradio RAG interface on http://127.0.0.1:{port}")
+    launch(server_port=port, share=share)
+
 if __name__ == '__main__':
     cli()
