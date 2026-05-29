@@ -1,5 +1,3 @@
-# RAG Challenge Winner Solution
-
 **Read more about this project:**
 - Russian: https://habr.com/ru/articles/893356/
 - English: https://abdullin.com/ilya/how-to-build-best-rag/
@@ -26,16 +24,32 @@ If you're looking for production-ready code, this isn't it. But if you want to e
 
 ## Quick Start
 
-Clone and setup:
+Create or activate the project conda environment:
 ```bash
-git clone https://github.com/IlyaRice/RAG-Challenge-2.git
-cd RAG-Challenge-2
-python -m venv venv
-venv\Scripts\Activate.ps1  # Windows (PowerShell)
-pip install -e . -r requirements.txt
+conda activate ai_camp
+python -m pip install -e . -r requirements.txt
 ```
 
-Rename `env` to `.env` and add your API keys.
+Create a `.env` file in the repository root and add the API keys required by
+the pipeline, such as OpenAI, Gemini, DashScope, or MinerU credentials depending
+on the commands you run.
+
+Verify the installation:
+```bash
+pytest
+python main.py --help
+```
+
+Launch the Gradio interface:
+```bash
+python main.py gradio
+```
+
+Run the pipeline against a dataset directory:
+```bash
+cd data/test_set
+python ../../main.py process-questions --config max_nst_o3m
+```
 
 ## Test Dataset
 
